@@ -21,7 +21,7 @@ The dock and read-only views use Windows Forms. No custom shell or background in
 
 ## Build from the repository root
 
-Use Windows x64 with .NET Framework 4.8, stable Rust MSVC, Visual Studio C++ Build Tools, Windows SDK and Python 3. Run **python lite/check.py** followed by **.\\lite\\build.ps1** from PowerShell. Use a fresh output directory. The script runs scanner tests and builds only the two selected Rust binaries with the pinned lockfile. Output goes to Lite-out.
+Use Windows x64 with .NET Framework 4.8, stable Rust MSVC, Visual Studio C++ Build Tools, Windows SDK and Python 3. Run **python lite/check.py** followed by **.\lite\build.ps1** from PowerShell. Use a fresh output directory. The script runs scanner tests and builds only the two selected Rust binaries with the pinned lockfile. Output goes to Lite-out.
 
 ## VM acceptance checks
 

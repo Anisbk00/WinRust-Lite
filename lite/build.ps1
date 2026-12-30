@@ -14,8 +14,10 @@ foreach ($name in 'rust-explorer.exe','photoview.exe') {
     Copy-Item "target-lite\x86_64-pc-windows-msvc\release\$name" $stage.FullName
 }
 Copy-Item README.md $stage.FullName
-Get-ChildItem -File -Filter 'LICENSE*' | Copy-Item -Destination $stage.FullName
+Copy-Item -Path 'LICENSE-APACHE','LICENSE-MIT' -Destination $stage.FullName
 Get-ChildItem $stage.FullName -Filter '*.exe' | Get-FileHash -Algorithm SHA256 |
     ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } |
     Set-Content "$stage\SHA256SUMS.txt" -Encoding ASCII
+python lite/verify.py $stage.FullName
+if ($LASTEXITCODE) { throw "Package verification failed" }
 Move-Item -LiteralPath $stage.FullName -Destination $out
