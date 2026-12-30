@@ -108,13 +108,18 @@ mod sh;
 /// icon moves it into the folder, and a host window for Wallpaper Engine (it draws behind the icons).
 mod desk;
 
+#[link(name = "shell32")]
+unsafe extern "system" {
+    #[link_name = "IsUserAnAdmin"]
+    fn lite_is_admin() -> i32;
+}
+
 fn main() {
+    // Refuse an elevated token even when launched outside the dock.
+    if unsafe { lite_is_admin() } != 0 { return; }
+    if std::env::args_os().skip(1).any(|s| s.to_string_lossy().starts_with('-') && s != "--new-window") { return; }
     runtime_guard::install();
-    if winrust_common::launch::args().nth(1).as_deref() == Some("--settings") {
-        return winrust_common::settings::open_and_wait(&winrust_common::launch::args().nth(2).unwrap_or_default());
-    }
-    if let Some(code) = fences::import_command() { std::process::exit(code); }
-    let bin = bin_wanted();
+    let bin = false;
     if let Some(t) = namespace_target().filter(|t| !bin && !is_this_pc_address(t) && !is_network_address(t) && !is_home_address(t)) {
         // control.exe opens its own window; explorer.exe given a namespace address opens it directly (no folder verb involved)
         // Only the "open" verb of folders is ours: control.exe and explorer.exe <address> both come back here through it
@@ -134,7 +139,7 @@ fn main() {
         }
         return;
     }
-    let desktop = winrust_common::launch::args().nth(1).as_deref() == Some("--desktop");
+    let desktop = false;
     if !desktop && !bin && startup::stop_for_forwarding() { return; }
     let _desktop_guard = if desktop {
         match claim_desktop_instance() {
@@ -147,7 +152,7 @@ fn main() {
     let new_window = winrust_common::launch::args().skip(1).any(|arg| arg == "--new-window");
     if !bin && !new_window && !desktop && single_marker().exists() && startup::hand_over_start() { return; }
     sh::init();
-    if !bin { pins::import_explorer_once(&pins::known_folders()); }
+    // Lite does not import Explorer pins.
     unsafe {
         // DPI awareness is declared in the manifest. The screen DPI is just the startup default.
         ui::init_scale();

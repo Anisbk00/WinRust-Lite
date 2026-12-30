@@ -225,7 +225,16 @@ pub(crate) fn title(hwnd: HWND) {
 }
 
 
+#[link(name = "shell32")]
+unsafe extern "system" {
+    #[link_name = "IsUserAnAdmin"]
+    fn lite_is_admin() -> i32;
+}
+
 fn main() {
+    // Refuse an elevated token even when launched outside the dock.
+    if unsafe { lite_is_admin() } != 0 { return; }
+    if std::env::args_os().len() > 2 { return; }
     unsafe {
         decode::com_init_sta();
         SetProcessDPIAware();
